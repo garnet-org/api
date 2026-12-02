@@ -9,10 +9,10 @@ import (
 )
 
 type PRReviewInput struct {
-	GitHubOrg  string `json:"githubOrg"`
-	Repo       string `json:"repo"`
-	PullNumber *int   `json:"pullNumber,omitempty"`
-	HeadSHA    string `json:"headSha,omitempty"`
+	GitHubOrg  string `json:"githubOrg" desc:"GitHub repository owner (organization or user)"`
+	Repo       string `json:"repo" desc:"Bare GitHub repository name without its owner"`
+	PullNumber *int   `json:"pullNumber,omitempty" desc:"Positive pull request number; omit when passing headSha"`
+	HeadSHA    string `json:"headSha,omitempty" desc:"Full 40-character lowercase head SHA resolving to exactly one open PR; omit when passing pullNumber"`
 }
 
 func (in *PRReviewInput) Validate() error {
@@ -38,16 +38,16 @@ func (in *PRReviewInput) Validate() error {
 }
 
 type PRReview struct {
-	Result         string              `json:"result"`
-	CaptureQuality string              `json:"capture_quality"`
-	Status         RuntimeReviewStatus `json:"status"`
+	Result         string              `json:"result" desc:"Classification copied from garnet:summary.outcome in the App comment"`
+	CaptureQuality string              `json:"capture_quality" desc:"Declared capture quality; best-effort is limited to recorded observations"`
+	Status         RuntimeReviewStatus `json:"status" desc:"Record usability: finalized, missing, malformed, stale, recording, incomplete, or unsupported"`
 	Scope          string              `json:"scope"`
 	HeadSHA        string              `json:"head_sha"`
 	MarkerCommit   string              `json:"marker_commit"`
 	BoundToHead    bool                `json:"bound_to_head"`
 	Reasons        []string            `json:"reasons"`
-	CommentURL     string              `json:"comment_url"`
-	Envelope       json.RawMessage     `json:"envelope,omitempty"`
+	CommentURL     string              `json:"comment_url" desc:"Garnet App comment with the rendered record and job links"`
+	Envelope       json.RawMessage     `json:"envelope,omitempty" desc:"Original garnet:summary marker; its outcome is mirrored in result"`
 	ProfileIDs     []string            `json:"profile_ids,omitempty"`
 }
 
