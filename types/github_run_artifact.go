@@ -56,7 +56,7 @@ type VerifiedGitHubRun struct {
 	RepositoryOwnerID    int64
 	Repository           string
 	RepositoryOwner      string
-	RepositoryVisibility string
+	RepositoryVisibility GitHubRepositoryVisibility
 	RunID                int64
 	RunAttempt           int
 	PullRequestNumber    int

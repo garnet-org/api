@@ -9,29 +9,23 @@ import (
 	"github.com/garnet-org/api/types/errs"
 )
 
-const (
-	GitHubRepositoryVisibilityPublic   = "public"
-	GitHubRepositoryVisibilityPrivate  = "private"
-	GitHubRepositoryVisibilityInternal = "internal"
-)
-
 // GitHubRunClaims is the verified identity of a GitHub Actions workflow run.
 type GitHubRunClaims struct {
-	RepositoryID         string `json:"repositoryID"`
-	Repository           string `json:"repository"`
-	RepositoryOwnerID    string `json:"repositoryOwnerID"`
-	RepositoryOwner      string `json:"repositoryOwner"`
-	RepositoryVisibility string `json:"repositoryVisibility"`
-	RunID                string `json:"runID"`
-	RunAttempt           string `json:"runAttempt"`
-	RunNumber            string `json:"runNumber,omitempty"`
-	SHA                  string `json:"sha,omitempty"`
-	Ref                  string `json:"ref,omitempty"`
-	ActorID              string `json:"actorID,omitempty"`
-	EventName            string `json:"eventName,omitempty"`
-	WorkflowRef          string `json:"workflowRef,omitempty"`
-	JobWorkflowRef       string `json:"jobWorkflowRef,omitempty"`
-	RunnerEnvironment    string `json:"runnerEnvironment,omitempty"`
+	RepositoryID         string                     `json:"repositoryID"`
+	Repository           string                     `json:"repository"`
+	RepositoryOwnerID    string                     `json:"repositoryOwnerID"`
+	RepositoryOwner      string                     `json:"repositoryOwner"`
+	RepositoryVisibility GitHubRepositoryVisibility `json:"repositoryVisibility"`
+	RunID                string                     `json:"runID"`
+	RunAttempt           string                     `json:"runAttempt"`
+	RunNumber            string                     `json:"runNumber,omitempty"`
+	SHA                  string                     `json:"sha,omitempty"`
+	Ref                  string                     `json:"ref,omitempty"`
+	ActorID              string                     `json:"actorID,omitempty"`
+	EventName            string                     `json:"eventName,omitempty"`
+	WorkflowRef          string                     `json:"workflowRef,omitempty"`
+	JobWorkflowRef       string                     `json:"jobWorkflowRef,omitempty"`
+	RunnerEnvironment    string                     `json:"runnerEnvironment,omitempty"`
 }
 
 // Validate checks the mandatory fields for workflow token and exchange response usage.
@@ -49,12 +43,11 @@ func (c GitHubRunClaims) Validate() error {
 		return errs.InvalidArgumentError("runAttempt is required")
 	}
 
-	switch c.RepositoryVisibility {
-	case GitHubRepositoryVisibilityPublic, GitHubRepositoryVisibilityPrivate, GitHubRepositoryVisibilityInternal:
-		return nil
-	default:
+	if !c.RepositoryVisibility.IsValid() {
 		return errs.InvalidArgumentError("repositoryVisibility must be one of public, private, internal")
 	}
+
+	return nil
 }
 
 type GitHubOIDCExchange struct {
@@ -77,6 +70,7 @@ type GitHubOIDCExchangeCreated struct {
 
 type VerifiedGitHubOIDCToken struct {
 	JTI       string
+	IssuedAt  time.Time
 	ExpiresAt time.Time
 	GitHub    GitHubRunClaims
 }

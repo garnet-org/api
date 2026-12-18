@@ -5893,6 +5893,13 @@ components:
           type: string
           description: GitHub Actions OIDC ID token from token.actions.githubusercontent.com
 
+    GitHubRepositoryVisibility:
+      type: string
+      enum:
+        - public
+        - private
+        - internal
+
     GitHubRunClaims:
       type: object
       required:
@@ -5911,11 +5918,7 @@ components:
         repositoryOwner:
           type: string
         repositoryVisibility:
-          type: string
-          enum:
-            - public
-            - private
-            - internal
+          $ref: '#/components/schemas/GitHubRepositoryVisibility'
         runID:
           type: string
         runAttempt:
@@ -6038,11 +6041,7 @@ components:
         githubRepositoryName:
           type: string
         githubVisibility:
-          type: string
-          enum:
-            - public
-            - private
-            - internal
+          $ref: '#/components/schemas/GitHubRepositoryVisibility'
         githubInstallationID:
           type: integer
           format: int64

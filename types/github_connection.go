@@ -61,12 +61,12 @@ type ProjectGitHubLink struct {
 }
 
 type AvailableGitHubRepository struct {
-	GitHubRepositoryID   int64  `json:"githubRepositoryID" db:"repository_id"`
-	GitHubOwnerID        int64  `json:"githubOwnerID" db:"owner_id"`
-	GitHubOwnerLogin     string `json:"githubOwnerLogin" db:"owner_login"`
-	GitHubRepositoryName string `json:"githubRepositoryName" db:"name"`
-	GitHubVisibility     string `json:"githubVisibility" db:"visibility"`
-	GitHubInstallationID *int64 `json:"githubInstallationID,omitempty" db:"github_installation_id"`
+	GitHubRepositoryID   int64                      `json:"githubRepositoryID" db:"repository_id"`
+	GitHubOwnerID        int64                      `json:"githubOwnerID" db:"owner_id"`
+	GitHubOwnerLogin     string                     `json:"githubOwnerLogin" db:"owner_login"`
+	GitHubRepositoryName string                     `json:"githubRepositoryName" db:"name"`
+	GitHubVisibility     GitHubRepositoryVisibility `json:"githubVisibility" db:"visibility"`
+	GitHubInstallationID *int64                     `json:"githubInstallationID,omitempty" db:"github_installation_id"`
 }
 
 type GitHubInstallation struct {
