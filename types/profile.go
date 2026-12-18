@@ -213,6 +213,15 @@ type ListProfiles struct {
 }
 
 func (in *ListProfiles) Validate() error {
+	return in.validate(false)
+}
+
+// ValidateForMCP permits an implicit project when no repository is specified.
+func (in *ListProfiles) ValidateForMCP() error {
+	return in.validate(in.GitHubOrg == nil && in.Repo == nil)
+}
+
+func (in *ListProfiles) validate(allowDefaultProject bool) error {
 	v := validator.New()
 
 	if in.AgentID != nil && !id.Valid(*in.AgentID) {
@@ -237,7 +246,7 @@ func (in *ListProfiles) Validate() error {
 		}
 	}
 
-	if in.AgentID == nil && in.ProjectID == nil && (in.GitHubOrg == nil || in.Repo == nil) {
+	if !allowDefaultProject && in.AgentID == nil && in.ProjectID == nil && (in.GitHubOrg == nil || in.Repo == nil) {
 		v.Add("agent_id", "agent_id, project_id, or github_org and repo is required")
 		v.Add("project_id", "agent_id, project_id, or github_org and repo is required")
 	}

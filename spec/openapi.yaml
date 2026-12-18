@@ -59,6 +59,202 @@ servers:
   - url: "https://api.garnet.ai"
     description: Production server
 paths:
+  /.well-known/oauth-protected-resource/api/v2/mcp:
+    get:
+      operationId: getMCPResourceMetadata
+      summary: Discover Garnet MCP OAuth authorization servers
+      security: []
+      responses:
+        "200":
+          description: OAuth protected resource metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MCPResourceMetadata"
+        "404":
+          description: OAuth is disabled
+
+  /.well-known/oauth-protected-resource:
+    get:
+      operationId: getDefaultResourceMetadata
+      summary: Discover OAuth metadata for the default MCP endpoint
+      security: []
+      responses:
+        "200":
+          description: OAuth protected resource metadata
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MCPResourceMetadata"
+        "404":
+          description: OAuth is disabled
+
+  /api/v1/mcp:
+    post:
+      operationId: redirectLegacyMCP
+      deprecated: true
+      summary: Redirect MCP requests to the canonical OAuth resource
+      security: []
+      responses:
+        "308":
+          description: Repeat the POST at the canonical MCP endpoint
+          headers:
+            Location:
+              schema: { type: string, enum: ["/api/v2/mcp"] }
+        "403":
+          description: Invalid origin
+
+  /api/v2/mcp:
+    post:
+      operationId: mcpRequest
+      summary: Discover and call the profiles and pr_review tools over Streamable HTTP
+      description: Anonymous reads require a verified public repository. Private reads require mcp:read and an active project grant.
+      parameters:
+        - name: Origin
+          in: header
+          description: If present, must match the API, dashboard or an explicitly allowed CORS origin. Wildcards do not apply.
+          schema: { type: string, format: uri }
+      security:
+        - {}
+        - MCPBearer: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [jsonrpc, method]
+              properties:
+                jsonrpc: { type: string, enum: ["2.0"] }
+                method: { type: string }
+                id: {}
+                params: { type: object }
+      responses:
+        "200":
+          description: MCP JSON-RPC response
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      tools:
+                        type: array
+                        description: Tool descriptors returned by tools/list
+                        items:
+                          type: object
+                          properties:
+                            securitySchemes:
+                              $ref: "#/components/schemas/MCPToolSecuritySchemes"
+                            _meta:
+                              type: object
+                              properties:
+                                securitySchemes:
+                                  $ref: "#/components/schemas/MCPToolSecuritySchemes"
+        "202":
+          description: Notification accepted
+        "400":
+          description: Invalid request or unsupported credentials
+        "401":
+          description: OAuth authentication required
+          headers:
+            WWW-Authenticate:
+              schema: { type: string }
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  result:
+                    type: object
+                    properties:
+                      isError: { type: boolean }
+                      _meta:
+                        type: object
+                        properties:
+                          mcp/www_authenticate:
+                            type: array
+                            items: { type: string }
+            text/plain:
+              schema: { type: string }
+        "403":
+          description: Invalid origin, insufficient scope or denied client or project access
+          headers:
+            WWW-Authenticate:
+              description: Bearer challenge when the token lacks the required scope
+              schema: { type: string }
+
+  /api/v1/projects/{projectID}/mcp-clients:
+    get:
+      operationId: listMCPClients
+      summary: List supported MCP clients and the current user's grants in this project
+      security:
+        - UserTokenAuth: []
+      parameters:
+        - name: projectID
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: All configured clients in ID order, including clients without a grant
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/MCPClient"
+        "400":
+          description: Invalid project identifier
+        "401":
+          description: User authentication required
+        "403":
+          description: Project read permission required
+
+  /api/v1/projects/{projectID}/mcp-clients/{clientID}:
+    parameters:
+      - name: projectID
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: clientID
+        in: path
+        required: true
+        description: The public client ID returned by listMCPClients
+        schema: { type: string, maxLength: 64, pattern: "^[a-z][a-z0-9]*(-[a-z0-9]+)*$", example: codex }
+    put:
+      operationId: grantMCPAccess
+      summary: Allow an MCP client to read this project as the current user
+      security:
+        - UserTokenAuth: []
+      responses:
+        "204":
+          description: Access granted or already enabled
+        "400":
+          description: Invalid project identifier
+        "401":
+          description: User authentication required
+        "403":
+          description: Project read permission required
+        "404":
+          description: Unknown MCP client
+    delete:
+      operationId: revokeMCPAccess
+      summary: Revoke the current user's grant for an MCP client and project
+      security:
+        - UserTokenAuth: []
+      responses:
+        "204":
+          description: Grant removed or absent
+        "400":
+          description: Invalid project identifier
+        "401":
+          description: User authentication required
+        "404":
+          description: Unknown MCP client
+
   /api/v1/issue_classes:
     get:
       summary: List all available issue classes
@@ -5412,6 +5608,11 @@ components:
         example: 10
 
   securitySchemes:
+    MCPBearer:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: Auth0 access token issued for the MCP resource with mcp:read scope
     BearerAuth:
       type: http
       scheme: bearer
@@ -5446,6 +5647,49 @@ components:
       description: Workflow token issued by GitHub OIDC exchange for workflow-scoped operations
 
   schemas:
+    MCPToolSecuritySchemes:
+      type: array
+      description: Authentication options mirrored under _meta for older clients
+      items:
+        type: object
+        required: [type]
+        properties:
+          type: { type: string, enum: [noauth, oauth2] }
+          scopes:
+            type: array
+            items: { type: string }
+
+    MCPResourceMetadata:
+      type: object
+      required: [resource, authorization_servers, scopes_supported, bearer_methods_supported, resource_documentation]
+      properties:
+        resource: { type: string, format: uri }
+        authorization_servers:
+          type: array
+          items: { type: string, format: uri }
+        scopes_supported:
+          type: array
+          items: { type: string }
+        bearer_methods_supported:
+          type: array
+          items: { type: string }
+        resource_documentation: { type: string, format: uri }
+
+    MCPClient:
+      type: object
+      required: [id, name, granted]
+      properties:
+        id:
+          type: string
+          description: Stable public name for this integration
+          example: codex
+        name: { type: string, example: "OpenAI Codex" }
+        granted: { type: boolean }
+        grantedAt:
+          type: string
+          format: date-time
+          description: Present only while this user has granted access to this project.
+
     Error:
       type: object
       required:
