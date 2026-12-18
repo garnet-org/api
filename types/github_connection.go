@@ -4,7 +4,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/garnet-org/api/id"
 	"github.com/garnet-org/api/validator"
 )
 
@@ -26,7 +25,7 @@ type CreateProjectGitHubLink struct {
 func (in CreateProjectGitHubLink) Validate() error {
 	v := validator.New()
 
-	if !id.Valid(in.ProjectID) {
+	if !ValidUUID(in.ProjectID) {
 		v.Add("projectID", "invalid projectID")
 	}
 	switch in.Scope {

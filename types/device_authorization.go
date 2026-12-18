@@ -3,7 +3,6 @@ package types
 import (
 	"time"
 
-	"github.com/garnet-org/api/id"
 	"github.com/garnet-org/api/types/errs"
 )
 
@@ -79,7 +78,7 @@ type ApproveDeviceAuthorization struct {
 }
 
 func (in *ApproveDeviceAuthorization) Validate() error {
-	if !id.Valid(in.ProjectID) {
+	if !ValidUUID(in.ProjectID) {
 		return errs.InvalidArgumentError("invalid projectID")
 	}
 

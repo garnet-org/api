@@ -1449,6 +1449,12 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/Error"
+        "422":
+          description: Invalid profile ID. Authenticated requests require a hyphenated UUID.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
         "503":
           description: Upstream GitHub API failure while checking repository visibility
           content:

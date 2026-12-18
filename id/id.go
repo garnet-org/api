@@ -1,9 +1,8 @@
 package id
 
-import (
-	"github.com/google/uuid"
-)
+import "github.com/garnet-org/api/types"
 
+// Deprecated: use types.ValidUUID.
 func Valid(s string) bool {
-	return uuid.Validate(s) == nil
+	return types.ValidUUID(s)
 }

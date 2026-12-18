@@ -8,12 +8,10 @@ import (
 	"slices"
 	"time"
 
-	"github.com/garnet-org/api/id"
 	"github.com/garnet-org/api/types/errs"
 	"github.com/garnet-org/api/validator"
 	eventkind "github.com/garnet-org/jibril-ashkaal/pkg/kind"
 	"github.com/garnet-org/jibril-ashkaal/pkg/ongoing"
-	"github.com/google/uuid"
 )
 
 const (
@@ -195,8 +193,7 @@ func (e *CreateOrUpdateEventV2) Validate() error {
 		return ErrIDcannotBeEmptyV2
 	}
 
-	// Validate that ID is a valid UUID
-	if _, err := uuid.Parse(e.ID); err != nil {
+	if !ValidUUID(e.ID) {
 		return ErrInvalidEventV2ID
 	}
 
@@ -417,11 +414,11 @@ func (in *ListEvents) Validate() error {
 		v.Add("id", "either projectID or agentID must be provided")
 	}
 
-	if in.ProjectID != nil && !id.Valid(*in.ProjectID) {
+	if in.ProjectID != nil && !ValidUUID(*in.ProjectID) {
 		v.Add("projectID", "invalid project ID")
 	}
 
-	if in.AgentID != nil && !id.Valid(*in.AgentID) {
+	if in.AgentID != nil && !ValidUUID(*in.AgentID) {
 		v.Add("agentID", "invalid agent ID")
 	}
 
@@ -518,8 +515,8 @@ func (f *LegacyListEventsFilters) Validate() error {
 		return ErrInvalidEventV2Kind
 	}
 
-	if f.AgentID != nil && *f.AgentID == "" {
-		return errs.InvalidArgumentError("agentID cannot be empty")
+	if f.AgentID != nil && !ValidUUID(*f.AgentID) {
+		return errs.InvalidArgumentError("invalid agent ID")
 	}
 
 	if len(f.MetadataNames) > MaxMetadataNameCount {

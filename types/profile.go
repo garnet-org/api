@@ -6,7 +6,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/garnet-org/api/id"
 	"github.com/garnet-org/api/types/errs"
 	"github.com/garnet-org/api/validator"
 	"github.com/garnet-org/jibril-ashkaal/pkg/ongoing"
@@ -224,11 +223,11 @@ func (in *ListProfiles) ValidateForMCP() error {
 func (in *ListProfiles) validate(allowDefaultProject bool) error {
 	v := validator.New()
 
-	if in.AgentID != nil && !id.Valid(*in.AgentID) {
+	if in.AgentID != nil && !ValidUUID(*in.AgentID) {
 		v.Add("agent_id", "invalid agent ID format")
 	}
 
-	if in.ProjectID != nil && !id.Valid(*in.ProjectID) {
+	if in.ProjectID != nil && !ValidUUID(*in.ProjectID) {
 		v.Add("project_id", "invalid project ID format")
 	}
 

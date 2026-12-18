@@ -9,7 +9,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/garnet-org/api/id"
 	"github.com/garnet-org/api/types/errs"
 	"github.com/garnet-org/api/validator"
 )
@@ -428,7 +427,7 @@ type ListAgents struct {
 func (in *ListAgents) Validate() error {
 	v := validator.New()
 
-	if !id.Valid(in.ProjectID) {
+	if !ValidUUID(in.ProjectID) {
 		v.Add("projectID", "invalid project ID")
 	}
 

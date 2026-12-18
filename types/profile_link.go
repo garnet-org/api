@@ -4,7 +4,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/garnet-org/api/id"
 	"github.com/garnet-org/api/types/errs"
 	"github.com/garnet-org/api/validator"
 )
@@ -37,7 +36,7 @@ type CreateProfileLink struct {
 func (in *CreateProfileLink) Validate() error {
 	v := validator.New()
 
-	if !id.Valid(in.ProfileID) {
+	if !ValidUUID(in.ProfileID) {
 		v.Add("profileID", "invalid profileID format")
 	}
 
@@ -82,7 +81,7 @@ type UpdateProfileLink struct {
 func (in *UpdateProfileLink) Validate() error {
 	v := validator.New()
 
-	if !id.Valid(in.LinkID) {
+	if !ValidUUID(in.LinkID) {
 		v.Add("linkID", "invalid linkID format")
 	}
 
@@ -132,7 +131,7 @@ type ListProfileLinks struct {
 func (in *ListProfileLinks) Validate() error {
 	v := validator.New()
 
-	if !id.Valid(in.ProfileID) {
+	if !ValidUUID(in.ProfileID) {
 		v.Add("profileID", "invalid profileID format")
 	}
 

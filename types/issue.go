@@ -262,6 +262,10 @@ func (f *IssueFilters) Validate() error {
 		return ErrInvalidAgentKind
 	}
 
+	if f.AgentID != nil && !ValidUUID(*f.AgentID) {
+		return errs.InvalidArgumentError("invalid agent ID")
+	}
+
 	// Validate repository ID if provided
 	if f.RepositoryID != nil && *f.RepositoryID == "" {
 		return errs.InvalidArgumentError("repository_id cannot be empty")
@@ -529,6 +533,16 @@ type CreateIssue struct {
 	EventIDs    []string      `json:"event_ids"`
 }
 
+func validEventIDs(ids []string) bool {
+	for _, id := range ids {
+		if !ValidUUID(id) {
+			return false
+		}
+	}
+
+	return true
+}
+
 // Validate ensures the CreateIssue request is valid.
 func (c *CreateIssue) Validate() error {
 	// Check issue state
@@ -550,7 +564,7 @@ func (c *CreateIssue) Validate() error {
 		return ErrInvalidIssueDescription
 	}
 
-	if len(c.EventIDs) == 0 {
+	if len(c.EventIDs) == 0 || !validEventIDs(c.EventIDs) {
 		return ErrInvalidIssueEventIDs
 	}
 
@@ -630,6 +644,18 @@ func (u *UpdateIssue) Validate() error { //nolint:gocyclo
 	// If EventIDs field is present and empty, prevent removal of all events
 	if u.EventIDs != nil && len(u.EventIDs) == 0 {
 		return errs.InvalidArgumentError("cannot remove all events from an issue")
+	}
+
+	if !validEventIDs(u.EventIDs) {
+		return ErrInvalidIssueEventIDs
+	}
+
+	if u.NetworkPolicyID != nil && !ValidUUIDv4(*u.NetworkPolicyID) {
+		return ErrInvalidNetworkPolicyID
+	}
+
+	if u.NetworkPolicyRuleID != nil && !ValidUUIDv4(*u.NetworkPolicyRuleID) {
+		return ErrInvalidNetworkPolicyRuleID
 	}
 
 	// Validate labels if provided

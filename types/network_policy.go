@@ -6,7 +6,6 @@ import (
 	"net"
 	"time"
 
-	"github.com/garnet-org/api/id"
 	"github.com/garnet-org/api/types/errs"
 	"github.com/garnet-org/api/validator"
 )
@@ -85,7 +84,7 @@ func (in *ListNetworkPolicies) Validate() error {
 	v := validator.New()
 
 	if in.ProjectID != "" {
-		if !id.Valid(in.ProjectID) {
+		if !ValidUUID(in.ProjectID) {
 			v.Add("project_id", "invalid project id")
 		}
 	}
@@ -450,7 +449,7 @@ func (in *RetrieveClusterNetworkPolicy) Validate() error {
 	v := validator.New()
 
 	if in.ProjectID != "" {
-		if !id.Valid(in.ProjectID) {
+		if !ValidUUID(in.ProjectID) {
 			v.Add("project_id", "invalid project id")
 		}
 	}
@@ -481,7 +480,7 @@ func (in *RetrieveNodeNetworkPolicy) Validate() error {
 	v := validator.New()
 
 	if in.ProjectID != "" {
-		if !id.Valid(in.ProjectID) {
+		if !ValidUUID(in.ProjectID) {
 			v.Add("project_id", "invalid project id")
 		}
 	}
