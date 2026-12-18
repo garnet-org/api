@@ -38,7 +38,7 @@ func (in *PRReviewInput) Validate() error {
 }
 
 type PRReview struct {
-	Result         string              `json:"result" desc:"Classification copied from garnet:summary.outcome in the App comment"`
+	Result         string              `json:"result" desc:"Runtime review outcome for the recorded commit"`
 	CaptureQuality string              `json:"capture_quality" desc:"Declared capture quality; best-effort is limited to recorded observations"`
 	Status         RuntimeReviewStatus `json:"status" desc:"Record usability: finalized, missing, malformed, stale, recording, incomplete, or unsupported"`
 	Scope          string              `json:"scope"`
@@ -47,7 +47,7 @@ type PRReview struct {
 	BoundToHead    bool                `json:"bound_to_head"`
 	Reasons        []string            `json:"reasons"`
 	CommentURL     string              `json:"comment_url" desc:"Garnet App comment with the rendered record and job links"`
-	Envelope       json.RawMessage     `json:"envelope,omitempty" desc:"Original garnet:summary marker; its outcome is mirrored in result"`
+	Envelope       json.RawMessage     `json:"envelope,omitempty" desc:"Full review summary, including the outcome reported in result"`
 	ProfileIDs     []string            `json:"profile_ids,omitempty"`
 }
 
